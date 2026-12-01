@@ -26,8 +26,6 @@ export function metersPerWorldUnit(lat) {
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const interpolate = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-const smoothstep = (t) => t * t * (3 - 2 * t);
-const clamp01 = (t) => Math.max(0, Math.min(1, t));
 
 // Keep the first point as the start line and round the other corners slightly.
 export function routeLine(points) {
@@ -75,7 +73,7 @@ export function buildLapTrack(points, count) {
   }
   const total = lengths.at(-1);
   const samples = Math.max(120, Math.min(720, Math.ceil(total * worldMeters / 2.5)));
-  const laneGap = Math.min(2.4, 17 / Math.max(count - 1, 1), total * worldMeters * .06 / Math.max(count - 1, 1));
+  const maxOffset = Math.min(6.5, 1.35 + .85 * (count - 1), total * worldMeters * .03) / worldMeters;
   const center = Array.from({ length: samples + 1 }, (_, step) => sample(step / samples));
   const laps = [];
   for (let lap = 0; lap < count; lap += 1) {
@@ -87,11 +85,10 @@ export function buildLapTrack(points, count) {
       const dx = after[0] - before[0];
       const dy = after[1] - before[1];
       const magnitude = Math.hypot(dx, dy) || 1;
-      const lane = lap - (count - 1) / 2;
-      const blend = lap < count - 1 ? smoothstep(clamp01((p - 0.84) / 0.16)) : 0;
       const progress = lap + p;
-      const wave = Math.sin(progress * Math.PI * 7.3) * .47 + Math.sin(progress * Math.PI * 16.1) * .20;
-      const offset = (lane + blend + wave) * laneGap / worldMeters;
+      // Keep the offset continuous and shift the wave's phase on each lap.
+      const wave = Math.sin(progress * 2 * Math.PI * 1.37) * .72 + Math.sin(progress * 2 * Math.PI * 2.71) * .28;
+      const offset = wave * maxOffset;
       return [point[0] - dy / magnitude * offset, point[1] + dx / magnitude * offset];
     });
     laps.push(line);

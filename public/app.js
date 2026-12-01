@@ -193,8 +193,9 @@ function actOnRun() {
   refresh();
 }
 
-function distanceLabel(meters) {
+function distanceLabel(meters, shortLap = false) {
   if (meters >= 1000) return `${numberFormat.format(meters / 1000)} км`;
+  if (shortLap && meters < 100) return `${numberFormat.format(Math.round(meters * 10) / 10)} м`;
   return `${Math.round(meters)} м`;
 }
 
@@ -429,7 +430,7 @@ function renderSplits() {
     row.addEventListener('click', () => selectLap(index === state.highlighted ? null : index, true));
     lap.append(button);
     row.append(lap);
-    for (const value of [distanceLabel(split.distance), `${paceLabel(split.pace)} /км`, durationLabel(split.seconds * 1000)]) {
+    for (const value of [distanceLabel(split.distance, true), `${paceLabel(split.pace)} /км`, durationLabel(split.seconds * 1000)]) {
       const cell = document.createElement('td');
       cell.textContent = value;
       row.append(cell);

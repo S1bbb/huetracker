@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Задай круг на карте, запусти таймер и сохрани пробежку.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HueTracker">
+  <title>HueTracker — беговые круги</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32"><path d="M8 22a5 5 0 0 1-3.54-8.54l9-9a5 5 0 0 1 7.08 7.08l-9 9A5 5 0 0 1 8 22Zm9 5a5 5 0 0 1-3.54-8.54l9-9a5 5 0 0 1 7.08 7.08l-9 9A5 5 0 0 1 17 27Z"/></symbol>
+    <symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.36M3 5v6h6m3-4v5l3 2"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 18.5h4"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 6 3 3M5 19l4-.8L20 7l-3-3L6 15l-1 4Z"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="loop" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4m14 0v2a2 2 0 0 1-2 2H3"/></symbol>
+    <symbol id="distance" viewBox="0 0 24 24"><path d="m3 15 12-12 6 6L9 21l-6-6Zm5-5 2 2m1-5 2 2m1-5 2 2"/></symbol>
+    <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M9 2h6m3 4 1.5-1.5M12 9v5l2 1.2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.8a1 1 0 0 1 1.52-.86l13 7.2a1 1 0 0 1 0 1.72l-13 7.2A1 1 0 0 1 7 19.2Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 8 4 14-1v10c-6 5-9-4-14 1"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#tracker" aria-label="HueTracker, трекер"><span class="brand-mark"><svg><use href="#logo"/></svg></span>HueTracker</a>
+      <nav class="navigation" aria-label="Разделы">
+        <a href="#tracker" data-view="tracker" aria-current="page"><svg><use href="#activity"/></svg>Трекер</a>
+        <a href="#history" data-view="history"><svg><use href="#history"/></svg>История</a>
+      </nav>
+      <button class="install-link icon-button" id="install" type="button" aria-label="Установить на iPhone"><svg><use href="#phone"/></svg><span>На iPhone</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section id="tracker-view">
+      <header class="page-heading" id="tracker-heading">
+        <h1>Беговые круги</h1>
+        <p>Отметь круг на карте и начни пробежку.</p>
+      </header>
+      <header class="page-heading activity-heading" id="activity-heading" hidden>
+        <div><h1>Пробежка</h1><p><time id="activity-date"></time></p></div>
+        <a class="outline-button" href="#tracker">Новая пробежка</a>
+      </header>
+      <div class="panel activity-summary" id="activity-summary" hidden>
+        <dl class="result-stats">
+          <div><dt>Дистанция</dt><dd id="split-distance">—</dd></div>
+          <div><dt>Время</dt><dd id="split-time">—</dd></div>
+          <div><dt>Средний темп</dt><dd id="split-pace">—</dd></div>
+        </dl>
+        <p id="run-save-status" class="run-note" role="status" hidden></p>
+      </div>
+      <div class="dashboard">
+        <article class="panel map-card" id="map-card">
+          <header class="card-head">
+            <div class="card-title"><div><h2>Маршрут</h2><p id="route-label">Лужники, Москва</p></div></div>
+            <button id="edit-route" class="outline-button" type="button"><svg><use href="#edit"/></svg><span>Изменить круг</span></button>
+          </header>
+          <div class="map" id="map" tabindex="0" role="region" aria-label="Карта маршрута. Стрелки перемещают карту, плюс и минус меняют масштаб.">
+            <div id="tiles" class="map-tiles" aria-hidden="true"></div>
+            <svg id="route-overlay" class="route-overlay" aria-hidden="true"></svg>
+            <span class="map-badge" id="map-badge">Демо-маршрут</span>
+            <div class="map-controls" aria-label="Управление картой">
+              <div class="map-control-group"><button id="zoom-in" class="icon-button" type="button" title="Приблизить" aria-label="Приблизить"><svg><use href="#plus"/></svg></button><button id="zoom-out" class="icon-button" type="button" title="Отдалить" aria-label="Отдалить"><svg><use href="#minus"/></svg></button></div>
+              <button id="locate-me" class="icon-button" type="button" title="Моё местоположение" aria-label="Моё местоположение"><svg><use href="#locate"/></svg></button>
+              <button id="fit-route" class="icon-button" type="button" title="Показать весь круг" aria-label="Показать весь круг"><svg><use href="#fit"/></svg></button>
+            </div>
+            <span class="scale" id="map-scale" aria-hidden="true"></span>
+            <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+            <p class="map-notice" id="map-notice" role="status" hidden></p>
+          </div>
+          <footer class="map-footer">
+            <div id="map-legend" class="map-legend"><span class="legend-route"></span><span>Линия круга</span><span class="legend-start"></span><span>Старт / финиш</span></div>
+            <div id="edit-tools" class="edit-tools" hidden>
+              <p id="edit-help">Нажимай на карту, чтобы поставить точки круга.</p>
+              <div><button id="undo-point" type="button" class="text-button">Удалить точку</button><button id="cancel-edit" type="button" class="text-button">Отмена</button><button id="save-route" type="button" class="small-primary" disabled>Готово</button></div>
+            </div>
+            <div id="lap-picker" class="lap-picker" aria-label="Подсветить круг" hidden></div>
+          </footer>
+        </article>
+        <article class="panel splits-card" id="splits-card" aria-labelledby="splits-title" hidden>
+          <header class="section-heading"><h2 id="splits-title">Круги</h2></header>
+          <div class="pace-chart">
+            <div class="pace-chart-header"><h3>Темп по кругам</h3><span>мин/км</span></div>
+            <div class="chart-body"><div class="chart-axis" aria-hidden="true"><span id="pace-chart-top"></span><span id="pace-chart-bottom"></span></div><div id="pace-bars" class="pace-bars" aria-hidden="true"></div></div>
+          </div>
+          <table class="lap-table">
+            <thead><tr><th scope="col">Круг</th><th scope="col">Дистанция</th><th scope="col">Темп</th><th scope="col">Время</th></tr></thead>
+            <tbody id="split-rows"></tbody>
+          </table>
+        </article>
+        <div class="side-column" id="tracker-controls">
+          <article class="panel settings-card">
+            <div class="section-heading"><h2>Пробежка</h2></div>
+            <section class="lap-setting" aria-labelledby="lap-label">
+              <h3 id="lap-label">Количество кругов</h3>
+              <div class="stepper"><button id="lap-minus" class="step-button" type="button" aria-label="Уменьшить число кругов"><svg><use href="#minus"/></svg></button><div class="lap-count"><output id="lap-count" aria-live="polite">5</output><span id="lap-unit">кругов</span></div><button id="lap-plus" class="step-button" type="button" aria-label="Увеличить число кругов"><svg><use href="#plus"/></svg></button></div>
+            </section>
+            <dl class="run-stats">
+              <div><dt><svg><use href="#distance"/></svg>По маршруту</dt><dd id="distance">—</dd></div>
+              <div><dt><svg><use href="#timer"/></svg>Таймер</dt><dd id="elapsed">00:00</dd></div>
+            </dl>
+            <div id="run-actions" class="run-actions"><span class="mobile-timer" id="mobile-elapsed" aria-hidden="true">00:00</span><button id="run-action" class="primary-button" type="button"><svg><use href="#play"/></svg><span>Начать пробежку</span></button></div>
+            <p class="run-note" id="run-note" role="status">На финише круги появятся на карте.</p>
+          </article>
+          <article class="panel recent-card">
+            <div class="section-heading"><h2>Последняя пробежка</h2></div>
+            <div id="recent-run" class="recent-run"><p>Пока нет пробежек</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="history-view" hidden>
+      <header class="page-heading"><h1>История пробежек</h1><p>Сохранённые пробежки на этом устройстве.</p></header>
+      <div id="history-list" class="panel history-list"></div>
+    </section>
+  </main>
+  <dialog id="install-dialog" class="panel install-dialog" aria-labelledby="install-title">
+    <form method="dialog"><button class="icon-button" aria-label="Закрыть"><svg><use href="#close"/></svg></button></form>
+    <span class="section-icon"><svg><use href="#phone"/></svg></span>
+    <h2 id="install-title">Установить HueTracker</h2>
+    <ol><li>Открой сайт в Safari на iPhone.</li><li>Нажми «Поделиться» и выбери «На экран „Домой“».</li><li>Включи «Открывать как веб-приложение», если есть такой пункт, и нажми «Добавить».</li></ol>
+  </dialog>
+</body>
+</html>

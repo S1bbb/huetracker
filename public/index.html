@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    if (navigator.standalone) {
+      const viewport = document.querySelector('meta[name="viewport"]');
+      viewport.content += ', minimum-scale=1, maximum-scale=1, user-scalable=no';
+      document.documentElement.classList.add('is-ios-standalone');
+    }
+  </script>
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Задай круг на карте, запусти таймер и сохрани пробежку.">
   <meta name="apple-mobile-web-app-capable" content="yes">

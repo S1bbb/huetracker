@@ -1,4 +1,4 @@
-const CACHE_NAME = 'huetracker-shell-v6';
+const CACHE_NAME = 'huetracker-shell-v7';
 const APP_FILES = [
   './', './app.js', './route.js', './slippy-map.js', './splits.js', './styles.css', './luzhniki.svg', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

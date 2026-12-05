@@ -59,6 +59,7 @@
   background: var(--canvas);
 }
 *, *::before, *::after { box-sizing: border-box; }
+.is-ios-standalone { touch-action: pan-x pan-y; }
 [hidden] { display: none !important; }
 body { margin: 0; min-width: 290px; font-size: 1rem; line-height: 1.5; }
 button, a { -webkit-tap-highlight-color: transparent; }
